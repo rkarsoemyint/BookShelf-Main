@@ -1,0 +1,206 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block extrahead %}
+<style>
+    body,
+    .content-wrapper {
+        background-color: #f8f9fa !important;
+    }
+
+    .row>[class*="col-"] {
+        padding-bottom: 30px !important;
+    }
+
+    .content-header h1,
+    .breadcrumb-item,
+    .breadcrumb-item a,
+    .breadcrumb-item.active {
+        color: #1a1a1a !important;
+        -webkit-text-fill-color: #1a1a1a !important;
+        font-weight: 800 !important;
+        text-shadow: none !important;
+    }
+
+    .content-header .breadcrumb {
+        background: transparent !important;
+    }
+    .card,
+    .info-box,
+    .small-box,
+    #content-related .module {
+        border-radius: 15px !important;
+        border: none !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
+        background-color: #ffffff !important;
+        margin-bottom: 25px !important;
+        overflow: hidden;
+    }
+    .card-title,
+    .card-header h3,
+    .info-box-text,
+    .info-box-number,
+    #content-related h4,
+    .timeline-header,
+    .table td,
+    .table thead th {
+        color: #2d3436 !important;
+        -webkit-text-fill-color: #0eb1df !important;
+        font-weight: 700 !important;
+    }
+
+    a,
+    a:hover {
+        text-decoration: none !important;
+    }
+
+    #custom-admin-footer {
+        background-color: #dfdfdf !important;
+        border-top: 1px solid #dee2e6 !important;
+        padding: 40px 20px !important;
+        text-align: center !important;
+        margin-top: 50px !important;
+        border-radius: 20px 20px 0 0;
+    }
+
+    canvas#myChart {
+        max-height: 300px !important;
+        padding: 15px;
+    }
+
+    h1.h4.m-0.pr-3.mr-3.border-right,
+    .content-header h1,
+    .content-header .h4 {
+        color: #1a1a1a !important;
+        -webkit-text-fill-color: #1a1a1a !important;
+        font-weight: 800 !important;
+        border-right: 1px solid #ccc !important;
+        
+    }
+
+
+    .nav-sidebar .nav-item:first-child a[href*="/admin/"] {
+        display: none !important;
+    }
+
+    .main-sidebar .user-panel {
+        display: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .brand-link {
+        border-bottom: 1px solid #4b545c !important;
+    }
+.brand-link .brand-text {
+    color: #5e5b5b !important;
+    -webkit-text-fill-color: #494E53 !important;
+    font-weight: 800 !important;
+}
+
+.main-header .nav-link, 
+.main-header .navbar-brand {
+    color: #5e5c5c !important;
+}
+
+.main-sidebar {
+    background-color: #ffffff !important;
+    border-right: 1px solid #e2e8f0 !important;
+}
+
+.nav-sidebar .nav-link {
+    color: #475569 !important;
+    transition: all 0.2s ease;
+    border-radius: 8px;
+    margin: 2px 10px;
+}
+
+.nav-sidebar .nav-link:hover {
+    background-color: #f1f5f9 !important; 
+    color: #2563eb !important;
+}
+
+.nav-sidebar .nav-item.menu-open > .nav-link,
+.nav-sidebar .nav-link.active {
+    background-color: #eff6ff !important; 
+    color: #2563eb !important; 
+    font-weight: 700 !important;
+    border-right: 4px solid #2563eb; 
+}
+
+.nav-sidebar .nav-link i {
+    color: #64748b !important;
+}
+
+.nav-sidebar .nav-link.active i {
+    color: #2563eb !important;
+}
+
+.brand-link {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.brand-link .brand-text {
+    color: #1e293b !important;
+    -webkit-text-fill-color: #1e293b !important;
+    font-weight: 800 !important;
+}
+
+[class*="sidebar-dark-"] .nav-sidebar > .nav-item > .nav-link {
+    color: #475569 !important;
+}
+
+.dashboard-row-equal {
+    display: flex;
+    flex-wrap: wrap;
+}
+.dashboard-col {
+    display: flex;
+    flex-direction: column;
+}
+.dashboard-col > .card {
+    flex: 1;
+}
+
+.custom-scroll::-webkit-scrollbar {
+    width: 5px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+</style>
+{% endblock %}
+
+{% block footer %}
+<div id="custom-admin-footer">
+    <p style="margin: 0; color: #2d3436; font-size: 1.1rem; font-weight: 700;">
+        Copyright &copy; 2026 <a href="/" style="color: #007bff !important;">My BookShelf</a>.
+    </p>
+    <p style="margin: 10px 0 0; font-size: 0.95rem; color: #636e72;">
+        Developed with ❤️ by <span style="color: #d63031; font-weight: bold;">Thant Zin Oo</span>
+    </p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        function applyFinalFixes() {
+            const selectors = '.content-header h1, .card-title, .info-box-text, .breadcrumb-item a, .breadcrumb-item';
+            document.querySelectorAll(selectors).forEach(el => {
+                el.style.setProperty('color', '#1a1a1a', 'important');
+                el.style.setProperty('-webkit-text-fill-color', '#1a1a1a', 'important');
+                el.style.setProperty('text-decoration', 'none', 'important');
+            });
+        }
+
+        applyFinalFixes();
+        setInterval(applyFinalFixes, 1000);
+    });
+</script>
+{% endblock %}

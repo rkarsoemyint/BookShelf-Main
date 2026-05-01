@@ -1,0 +1,37 @@
+{% extends 'app/base.html' %}
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">ကိုယ်ရေးအချက်အလက် ပြင်ဆင်ရန်</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-4 text-center mb-3">
+                                <img src="{{ user.profile.profile_pic.url }}" class="rounded-circle img-thumbnail mb-2" style="width: 150px; height: 150px; object-fit: cover;">
+                                <p class="small text-muted">လက်ရှိ ပုံရိပ်</p>
+                            </div>
+                            <div class="col-md-8">
+                                <h6 class="fw-bold border-bottom pb-2">User Info</h6>
+                                {{ u_form.as_p }}
+                                
+                                <h6 class="fw-bold border-bottom pb-2 mt-4">Profile Info</h6>
+                                {{ p_form.as_p }}
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'profile' %}" class="btn btn-light">ပြန်ထွက်မည်</a>
+                            <button type="submit" class="btn btn-primary px-4">သိမ်းဆည်းမည်</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

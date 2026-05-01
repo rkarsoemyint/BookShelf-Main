@@ -1,0 +1,217 @@
+{% extends 'app/base.html' %}
+{% load static %}
+
+{% block title %}Home - My BookShelf{% endblock %}
+
+{% block content %}
+
+<div id="bookCarousel" class="carousel slide mb-5 shadow rounded overflow-hidden" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#bookCarousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#bookCarousel" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#bookCarousel" data-bs-slide-to="2"></button>
+    </div>
+
+    <div class="carousel-inner">
+        <div class="carousel-item active" data-bs-interval="4000">
+            <div class="carousel-hero-bg"
+                style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{% static 'images/slide1.jpg' %}');">
+                <div class="carousel-caption-custom">
+                    <h1 class="display-4 fw-bold mb-3 animate__animated animate__fadeInDown">နည်းပညာနှင့်
+                        ဝတ္ထုအမျိုးမျိုး</h1>
+                    <p class="lead mb-4 animate__animated animate__fadeInUp">အသစ်ထွက်ရှိသော စာအုပ်များကို ဦးဦးဖျားဖျား
+                        ဖတ်ရှုလိုက်ပါ</p>
+                    <a href="#my-bookshelf" class="btn btn-primary btn-lg rounded-pill px-4">စာအုပ်များကြည့်ရန်</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="carousel-item" data-bs-interval="4000">
+            <div class="carousel-hero-bg"
+                style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{% static 'images/slide2.jpg' %}');">
+                <div class="carousel-caption-custom">
+                    <h1 class="display-4 fw-bold mb-3">စီမံခန့်ခွဲရေးနှင့်ဈေးကွက်စီးပွားရေး</h1>
+                    <p class="lead mb-4">လုပ်ငန်းခွင်အတွက် လိုအပ်မည့် ပညာရပ်များ</p>
+                    <a href="#my-bookshelf" class="btn btn-primary btn-lg rounded-pill px-4">စာအုပ်များကြည့်ရန်</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#bookCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon shadow-lg"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#bookCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon shadow-lg"></span>
+    </button>
+</div>
+
+<div id="my-bookshelf" class="mt-5">
+    <h2 class="fw-bold mb-4">ကျွန်တော့်စာအုပ်စင်မှ စာအုပ်များ</h2>
+
+    <div class="mb-4">
+        <a href="{% url 'home' %}"
+            class="btn btn-sm scroll-save {% if not selected_category %}btn-primary{% else %}btn-outline-primary{% endif %} me-2 shadow-sm">
+            အားလုံး
+        </a>
+        {% for cat in categories %}
+        <a href="?category={{ cat.id }}"
+            class="btn btn-sm scroll-save {% if selected_category == cat.id|stringformat:'s' %}btn-primary{% else %}btn-outline-primary{% endif %} me-2 shadow-sm">
+            {{ cat.name }}
+        </a>
+        {% endfor %}
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+        {% for book in page_obj %}
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0 book-card">
+                <div class="book-img-container"
+                    style="position: relative; height: 350px; overflow: hidden; background: #f8f9fa;">
+                    {% if book.cover_image %}
+                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}"
+                        style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                    <div class="d-flex align-items-center justify-content-center h-100 text-muted">No Image</div>
+                    {% endif %}
+                </div>
+
+                <div class="card-body d-flex flex-column p-3">
+                    <h6 class="book-title text-primary fw-bold mb-1"
+                        style="height: 2.5rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                        {{ book.title }}
+                    </h6>
+                    <p class="card-text text-muted small mb-2">By {{ book.author }}</p>
+
+                    <div class="mb-3 text-warning">
+                        {% for i in "12345" %}
+                        {% if forloop.counter <= book.average_rating %} <i class="fas fa-star small"></i>
+                            {% else %}
+                            <i class="far fa-star small text-muted"></i>
+                            {% endif %}
+                            {% endfor %}
+                            <span class="text-muted" style="font-size: 0.75rem;">({{ book.average_rating }})</span>
+                    </div>
+
+                    <div class="mt-auto">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <form action="{% url 'like_book' book.id %}" method="POST" class="like-form m-0">
+                                {% csrf_token %}
+                                <button type="submit"
+                                    class="btn btn-sm {% if user in book.likes.all %}btn-danger{% else %}btn-outline-danger{% endif %} rounded-pill px-2 py-0"
+                                    style="font-size: 0.8rem;">
+                                    <i class="{% if user in book.likes.all %}fas{% else %}far{% endif %} fa-heart"></i>
+                                    <span class="like-count">{{ book.likes.count }}</span>
+                                </button>
+                            </form>
+                            <a href="{% url 'book_detail' book.pk %}" class="btn btn-dark btn-sm rounded-pill px-3"
+                                style="font-size: 0.8rem;">
+                                အသေးစိတ်
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <p class="text-muted">စာအုပ်များ မရှိသေးပါ။</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<nav aria-label="Page navigation" class="mt-5">
+    <ul class="pagination justify-content-center shadow-sm">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link scroll-save"
+                href="?page=1{% if selected_category %}&category={{ selected_category }}{% endif %}{% if query %}&q={{ query }}{% endif %}">
+                &laquo; First
+            </a>
+        </li>
+        <li class="page-item">
+            <a class="page-link scroll-save"
+                href="?page={{ page_obj.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if query %}&q={{ query }}{% endif %}">
+                Previous
+            </a>
+        </li>
+        {% endif %}
+
+        <li class="page-item active">
+            <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        </li>
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link scroll-save"
+                href="?page={{ page_obj.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if query %}&q={{ query }}{% endif %}">
+                Next
+            </a>
+        </li>
+        <li class="page-item">
+            <a class="page-link scroll-save"
+                href="?page={{ page_obj.paginator.num_pages }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if query %}&q={{ query }}{% endif %}">
+                Last &raquo;
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+
+<script>
+    (function () {
+        const scrollPos = localStorage.getItem("scrollPosition");
+        if (scrollPos) {
+
+            window.scrollTo(0, parseInt(scrollPos));
+
+            requestAnimationFrame(() => {
+                window.scrollTo(0, parseInt(scrollPos));
+                localStorage.removeItem("scrollPosition");
+            });
+        }
+    })();
+
+    document.addEventListener('click', function (e) {
+        const target = e.target.closest('.scroll-save');
+        if (target) {
+            localStorage.setItem("scrollPosition", window.scrollY);
+        }
+    });
+
+    document.querySelectorAll('.like-form').forEach(form => {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const url = this.action;
+            const formData = new FormData(this);
+            const button = this.querySelector('button');
+            const icon = button.querySelector('i');
+            const countSpan = button.querySelector('.like-count');
+
+            fetch(url, {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(response => {
+                    if (response.ok) {
+                        if (button.classList.contains('btn-outline-danger')) {
+                            button.classList.replace('btn-outline-danger', 'btn-danger');
+                            icon.classList.replace('far', 'fas');
+                            countSpan.innerText = parseInt(countSpan.innerText) + 1;
+                        } else {
+                            window.location.href = '/login/';
+                            button.classList.replace('btn-danger', 'btn-outline-danger');
+                            icon.classList.replace('fas', 'far');
+                            countSpan.innerText = parseInt(countSpan.innerText) - 1;
+                        }
+                    }
+                });
+            
+        });
+        
+    });
+    
+</script>
+{% endblock %}

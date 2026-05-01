@@ -1,0 +1,86 @@
+{% extends 'app/base.html' %}
+{% block title %}Login - My BookShelf{% endblock %}
+
+{% block content %}
+<style>
+    .animated-border-box {
+        position: relative;
+        padding: 4px;
+        border-radius: 20px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .animated-border-box::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: conic-gradient(
+            transparent, 
+            #3b82f6, 
+            #ef4444, 
+            #10b981, 
+            transparent
+        );
+        animation: rotate-border 4s linear infinite;
+    }
+
+    @keyframes rotate-border {
+        100% { transform: rotate(360deg); }
+    }
+
+    .login-card {
+        position: relative;
+        z-index: 1;
+        background: white; 
+        border-radius: 16px !important;
+    }
+
+    [data-bs-theme="dark"] .login-card {
+        background: #212529;
+    }
+
+    .form-control:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
+    }
+</style>
+
+<div class="row justify-content-center my-5 px-3">
+    <div class="col-md-5 col-lg-4">
+        <div class="animated-border-box shadow-lg">
+            <div class="card login-card border-0">
+                <div class="card-body p-5 text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-user-circle fa-4x text-primary animate__animated animate__pulse animate__infinite"></i>
+                    </div>
+                    <h3 class="fw-bold mb-4">Login ဝင်မည်</h3>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3 text-start">
+                            <label class="form-label small fw-bold">Username</label>
+                            <input type="text" name="username" class="form-control rounded-pill px-3" placeholder="Username ရိုက်ပါ" required>
+                        </div>
+                        <div class="mb-4 text-start">
+                            <label class="form-label small fw-bold">Password</label>
+                            <input type="password" name="password" class="form-control rounded-pill px-3" placeholder="Password ရိုက်ပါ" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold shadow">
+                            Login ဝင်မည်
+                        </button>
+                    </form>
+                    
+                    <div class="mt-4 small">
+                        <span class="text-muted">အကောင့်မရှိသေးဘူးလား?</span>
+                        <a href="{% url 'register' %}" class="text-primary text-decoration-none fw-bold">Register လုပ်ရန်</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static log %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/custom_admin.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card shadow h-100 py-2" style="border-left: 4px solid #3b82f6;">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Books</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_books }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card shadow h-100 py-2" style="border-left: 4px solid #f59e0b;">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Total Members</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_users }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card shadow h-100 py-2" style="border-left: 4px solid #10b981;">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Categories</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ chart_data|length }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card shadow h-100 py-2" style="border-left: 4px solid #0eb1df;">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Messages</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ recent_messages|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-xl-8 col-lg-7 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-white">
+                    <h6 class="m-0 font-weight-bold text-primary">Book Statistics</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="bookChart" style="min-height: 250px;"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-lg-5 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-white">
+                    <h6 class="m-0 font-weight-bold text-success">Top Authors</h6>
+                </div>
+                <div class="card-body">
+                    {% for author in top_authors %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>{{ author.author }}</span>
+                        <span class="badge badge-primary">{{ author.count }} Books</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-white d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-history mr-1"></i> Recent Actions</h6>
+                    <a href="/admin/admin/logentry/" class="btn btn-xs btn-outline-primary py-0 px-2" style="font-size: 0.7rem;">See More</a>
+                </div>
+                <div class="card-body p-0 custom-scroll" style="max-height: 300px; overflow-y: auto;">
+                    <ul class="list-group list-group-flush">
+                        {% get_admin_log 10 as admin_log %}
+                        {% for entry in admin_log %}
+                        <li class="list-group-item">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="badge badge-soft {% if entry.is_addition %}badge-success-soft{% elif entry.is_change %}badge-info-soft{% else %}badge-danger-soft{% endif %}">
+                                    {{ entry.content_type|capfirst }}
+                                </span>
+                                <small class="text-muted">{{ entry.action_time|timesince }}</small>
+                            </div>
+                            <div class="font-weight-bold text-dark small">{{ entry.object_repr|truncatechars:45 }}</div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-white">
+                    <h6 class="m-0 font-weight-bold text-info"><i class="fas fa-envelope mr-1"></i> Recent Contact Messages</h6>
+                </div>
+                <div class="card-body p-0 custom-scroll" style="max-height: 300px; overflow-y: auto;">
+                    <ul class="list-group list-group-flush">
+                        {% for msg in recent_messages %}
+                        <li class="list-group-item">
+                            <div class="d-flex justify-content-between">
+                                <span class="font-weight-bold text-dark small">{{ msg.name }}</span>
+                                <small class="text-muted">{{ msg.created_at|date:"M d" }}</small>
+                            </div>
+                            <div class="small mt-1 text-secondary">{{ msg.message|truncatechars:80 }}</div>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-center py-4 text-muted small">No messages found.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/bootstrap.bundle.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    var ctx = document.getElementById('bookChart').getContext('2d');
+    var gradient = ctx.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, 'rgba(59, 130, 246, 1)');
+    gradient.addColorStop(1, 'rgba(59, 130, 246, 0.3)');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ chart_labels|safe }},
+            datasets: [{
+                label: 'Books per Category',
+                data: {{ chart_data|safe }},
+                backgroundColor: gradient,
+                borderColor: '#2563eb',
+                borderWidth: 1,
+                borderRadius: 8,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+</script>
+{% endblock %}

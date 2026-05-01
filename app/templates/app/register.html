@@ -1,0 +1,113 @@
+{% extends 'app/base.html' %}
+{% block title %}Register - My BookShelf{% endblock %}
+
+{% block content %}
+<style>
+    .animated-border-box {
+        position: relative;
+        padding: 4px;
+        border-radius: 20px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .animated-border-box::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: conic-gradient(
+            transparent, 
+            #3b82f6,
+            #a855f7,
+            #ec4899,
+            transparent
+        );
+        animation: rotate-border 6s linear infinite;
+    }
+
+    @keyframes rotate-border {
+        100% { transform: rotate(360deg); }
+    }
+
+    .register-card {
+        position: relative;
+        z-index: 1;
+        background: white;
+        border-radius: 16px !important;
+    }
+
+    [data-bs-theme="dark"] .register-card {
+        background: #212529;
+    }
+
+    input { 
+        width: 100%; 
+        padding: 10px 15px; 
+        border: 1px solid #ced4da; 
+        border-radius: 50px !important;
+        transition: all 0.3s ease;
+    }
+
+    input:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
+        outline: none;
+    }
+
+    .form-text { font-size: 0.75rem; margin-top: 5px; }
+</style>
+
+<div class="row justify-content-center my-5 px-3">
+    <div class="col-md-7 col-lg-5">
+        <div class="animated-border-box shadow-lg">
+            <div class="card register-card border-0">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div class="bg-primary-subtle rounded-circle d-inline-flex p-3 mb-3">
+                            <i class="fas fa-user-plus fa-2x text-primary animate__animated animate__bounceIn"></i>
+                        </div>
+                        <h2 class="fw-bold">အကောင့်သစ်ဖွင့်ရန်</h2>
+                        <p class="text-muted small">Join our community of book lovers today!</p>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <div class="form-text text-muted">{{ field.help_text }}</div>
+                                {% endif %}
+                                {% for error in field.errors %}
+                                    <div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                        
+                        <button class="btn btn-primary w-100 mt-4 rounded-pill py-2 fw-bold shadow-sm" type="submit">
+                            အကောင့်ဖွင့်မည်
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4 pt-3 border-top">
+                        <p class="small text-muted">အကောင့်ရှိပြီးသားလား? 
+                            <a href="{% url 'login' %}" class="text-primary text-decoration-none fw-bold">Login ဝင်ရန်</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    document.querySelectorAll('input').forEach(input => {
+        input.placeholder = 'ရိုက်ထည့်ပါ...';
+    });
+</script>
+{% endblock %}

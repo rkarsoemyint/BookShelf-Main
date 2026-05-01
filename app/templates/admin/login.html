@@ -1,0 +1,162 @@
+{% extends "admin/login.html" %}
+{% load static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    body.login-page {
+        background: #f1f5f9 !important; 
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+    }
+
+    .login-box {
+        width: 400px !important;
+    }
+
+    .login-box .card {
+        border-radius: 20px !important;
+        border: none !important;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05) !important;
+        padding: 20px;
+    }
+
+    .login-logo a {
+        color: #1e293b !important;
+        font-weight: 800 !important;
+        font-size: 2rem !important;
+    }
+
+    .form-control {
+        border-radius: 10px !important;
+        border: 1px solid #e2e8f0 !important;
+        padding: 12px 15px !important;
+        height: auto !important;
+    }
+
+    .form-control:focus {
+        border-color: #3b82f6 !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+    }
+
+    .btn-primary {
+        background-color: #3b82f6 !important;
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 12px !important;
+        font-weight: 700 !important;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        background-color: #2563eb !important;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3) !important;
+    }
+
+    .login-box-msg {
+        color: #64748b !important;
+        font-weight: 500;
+    }
+
+.login-logo img {
+    height: 80px !important;  
+    width: auto !important;    
+    object-fit: contain !important; 
+    margin-bottom: 10px !important;
+    display: block !important; 
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+.login-logo span {
+    display: block !important;
+    font-size: 1.5rem !important;
+    margin-top: 5px !important;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px); 
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.login-box {
+    animation: fadeInUp 0.8s ease-out; 
+}
+
+.login-box .card {
+    transition: transform 0.3s ease;
+}
+
+.login-box .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1) !important;
+}
+
+.login-box .card {
+    position: relative;
+    background: #ffffff !important;
+    border-radius: 20px !important;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.login-box .card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: conic-gradient(
+        transparent, 
+        #3b82f6,
+        #0eb1df,
+        transparent 30%
+    );
+    animation: rotateBorder 4s linear infinite;
+    z-index: -2;
+}
+
+.login-box .card::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    background: white;
+    border-radius: 16px;
+    z-index: -1;
+}
+
+@keyframes rotateBorder {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.login-box {
+    padding: 10px;
+}
+</style>
+{% endblock %}
+
+{% block branding %}
+    <div class="login-logo">
+        <a href="/">
+            <img src="{% static 'images/sitelogo.png' %}" alt="Logo" style="height: 60px; margin-bottom: 10px;"><br>
+            <span>BookShelf</span>
+        </a>
+    </div>
+{% endblock %}

@@ -1,0 +1,297 @@
+{% extends 'app/base.html' %}
+{% block title %}My Profile - My BookShelf{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm border p-4 h-100 bg-transparent">
+                <div class="card-body text-center">
+                    {% if user.profile.profile_pic %}
+                    <img src="{{ user.profile.profile_pic.url }}" class="rounded-circle border mb-3 shadow-sm"
+                        style="width: 120px; height: 120px; object-fit: cover;">
+                    {% else %}
+                    <i class="fas fa-user-circle fa-5x text-primary mb-3"></i>
+                    {% endif %}
+
+                    <h3 class="fw-bold text-primary">{{ user.username }}</h3>
+                    <a href="/profile/edit/" class="btn btn-outline-primary btn-sm w-100 mt-2 rounded-pill">
+                        <i class="fas fa-user-edit me-1"></i>Edit Profile
+                    </a>
+
+                    <p class="text-muted mt-2 small">{{ user.email }}</p>
+
+                    {% if user.profile.bio %}
+                    <p class="small text-secondary px-2"><em>"{{ user.profile.bio }}"</em></p>
+                    {% endif %}
+
+                    <hr class="opacity-50">
+                    <div class="text-start mt-3">
+                        <p class="small mb-1"><i class="far fa-calendar-alt me-2"></i><strong>Member:</strong> {{ user.date_joined|date:"M d, Y" }}</p>
+                        {% if user.profile.location %}
+                        <p class="small"><i class="fas fa-map-marker-alt me-2"></i><strong>Location:</strong> {{ user.profile.location }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="stats-section mt-4">
+                        <h6 class="text-uppercase small fw-bold text-muted mb-3">Reading Stats</h6>
+                        <div class="d-flex justify-content-around border p-3 rounded shadow-sm">
+                            <div class="text-center">
+                                <h5 class="fw-bold mb-0 text-primary">{{ user.uploaded_books.count }}</h5>
+                                <small class="text-muted" style="font-size: 0.7rem;">တင်ပြီး</small>
+                            </div>
+                            <div class="text-center border-start border-end px-3">
+                                <h5 class="fw-bold mb-0 text-success">{{ reading_list.count }}</h5>
+                                <small class="text-muted" style="font-size: 0.7rem;">ဖတ်ဆဲ</small>
+                            </div>
+                            <div class="text-center">
+                                <h5 class="fw-bold mb-0 text-warning">{{ user_notes.count }}</h5>
+                                <small class="text-muted" style="font-size: 0.7rem;">မှတ်စု</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="goal-section mt-4 text-start">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="small fw-bold">2026 Goal</span>
+                            <span class="small text-muted">5 / 20 books</span>
+                        </div>
+                        <div class="progress shadow-sm" style="height: 10px; background-color: rgba(0,0,0,0.1);">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated bg-info" style="width: 25%;"></div>
+                        </div>
+                    </div>
+
+                    <form action="{% url 'logout' %}" method="post" class="mt-4">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-link text-danger text-decoration-none small w-100">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold mb-0"><i class="fas fa-book me-2 text-success"></i>တင်ထားသော စာအုပ်များ</h4>
+                <a href="/upload-book/" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm">
+                    <i class="fas fa-plus me-1"></i> စာအုပ်တင်မည်
+                </a>
+            </div>
+
+            <div class="row mb-5">
+                {% for book in user.uploaded_books.all %}
+                <div class="col-sm-6 col-lg-4 mb-3">
+                    <div class="card h-100 border shadow-sm bg-transparent">
+                        {% if book.cover_image %}
+                        <img src="{{ book.cover_image.url }}" class="card-img-top"
+                            style="height: 160px; object-fit: cover;">
+                        {% endif %}
+                        <div class="card-body p-2 text-center">
+                            <h6 class="small fw-bold mb-2 text-truncate text-body">{{ book.title }}</h6>
+                            <div class="d-flex justify-content-around align-items-center">
+                                <a href="/book/{{ book.id }}/" class="btn btn-sm btn-outline-success border-0 rounded-circle" title="ကြည့်ရန်">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'edit_book' book.id %}" class="btn btn-sm btn-outline-primary border-0 rounded-circle" title="ပြင်ရန်">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-danger border-0 rounded-circle"
+                                    onclick="confirmDelete('{{ book.id }}', '{{ book.title|escapejs }}')" title="ဖျက်ရန်">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-4 border rounded dashed mb-5">
+                    <p class="text-muted small mb-0">တင်ထားသောစာအုပ် မရှိသေးပါ။</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <h4 class="fw-bold mb-4"><i class="fas fa-heart text-danger me-2"></i>အကြိုက်ဆုံးစာအုပ်များ</h4>
+            <div class="row mb-5">
+                {% for book in favorite_books %}
+                <div class="col-sm-6 col-lg-4 mb-3">
+                    <div class="card h-100 border shadow-sm bg-transparent">
+                        {% if book.cover_image %}
+                        <img src="{{ book.cover_image.url }}" class="card-img-top"
+                            style="height: 140px; object-fit: cover;">
+                        {% endif %}
+                        <div class="card-body p-2 text-center">
+                            <h6 class="small fw-bold mb-1 text-truncate text-body">{{ book.title }}</h6>
+                            <a href="/book/{{ book.id }}/" class="btn btn-link btn-sm p-0 text-decoration-none small text-danger">ကြည့်ရှုရန်</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-4 border rounded dashed mb-5">
+                    <p class="text-muted small mb-0">နှစ်သက်သောစာအုပ် မရှိသေးပါ။</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold mb-0"><i class="fas fa-sticky-note text-warning me-2"></i>ကျွန်ုပ်၏ မှတ်စုများ</h4>
+                <button class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#addNoteModal">
+                    <i class="fas fa-plus me-1"></i> မှတ်စုအသစ်
+                </button>
+            </div>
+
+            <div class="row" id="notes-container">
+                {% for note in user_notes %}
+                <div class="col-md-6 mb-3">
+                    <div class="card shadow-sm border h-100 bg-transparent">
+                        <div class="card-body p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold mb-0 text-truncate text-primary" style="max-width: 65%;">{{ note.title }}</h6>
+                                <div>
+                                    <a href="{% url 'edit_note' note.id %}" class="text-secondary me-2"><i class="fas fa-edit fa-sm"></i></a>
+                                    <button type="button" class="btn btn-link text-danger p-0"
+                                        onclick="confirmDeleteNote('{{ note.id }}', '{{ note.title|escapejs }}')">
+                                        <i class="fas fa-trash-alt fa-sm"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="short-{{ note.id }}">
+                                <p class="small text-secondary mb-1" style="text-align: justify;">{{ note.content|truncatechars:100 }}</p>
+                                {% if note.content|length > 100 %}
+                                <button onclick="toggleNote('{{ note.id }}')" class="btn btn-link btn-sm p-0 text-primary small text-decoration-none">See more</button>
+                                {% endif %}
+                            </div>
+                            <div id="full-{{ note.id }}" class="d-none">
+                                <p class="small text-secondary mb-1">{{ note.content|linebreaksbr }}</p>
+                                <button onclick="toggleNote('{{ note.id }}')" class="btn btn-link btn-sm p-0 text-primary small text-decoration-none">See less</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-4 border rounded dashed">
+                    <p class="text-muted small mb-0">မှတ်စုများ မရှိသေးပါ။</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteBookModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">စာအုပ်ဖျက်ရန် အတည်ပြုပါ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center p-4">
+                <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                <p>ဤစာအုပ်ကို ဖျက်ရန် သေချာပါသလား? <br>
+                    <span id="deleteBookTitle" class="fw-bold text-danger"></span>
+                </p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">မဖျက်တော့ပါ</button>
+                <form id="deleteBookForm" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger px-4">သေချာသည်၊ ဖျက်မည်</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteNoteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">မှတ်စုဖျက်ရန် အတည်ပြုပါ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center p-4">
+                <i class="fas fa-trash-alt fa-3x text-danger mb-3"></i>
+                <p>ဤမှတ်စုကို ဖျက်ရန် သေချာပါသလား? <br>
+                    <span id="deleteNoteTitle" class="fw-bold text-primary"></span>
+                </p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">မဖျက်တော့ပါ</button>
+                <form id="deleteNoteForm" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger px-4">သေချာသည်၊ ဖျက်မည်</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addNoteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">မှတ်စုအသစ် ထည့်မည်</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{% url 'add_note' %}" method="POST">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3 text-start">
+                        <label class="form-label small fw-bold">ခေါင်းစဉ်</label>
+                        <input type="text" name="title" class="form-control" placeholder="မှတ်စုခေါင်းစဉ်..." required>
+                    </div>
+                    <div class="mb-3 text-start">
+                        <label class="form-label small fw-bold">မှတ်စုအကြောင်းအရာ</label>
+                        <textarea name="content" class="form-control" rows="5" placeholder="ဒီနေရာမှာ ရေးပါ..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">ပိတ်မည်</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-3 shadow-sm">သိမ်းမည်</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .modal-content {
+        background-color: var(--bs-body-bg);
+        color: var(--bs-body-color);
+        border: 1px solid rgba(0,0,0,0.2);
+    }
+    .dashed {
+        border-style: dashed !important;
+        border-width: 2px !important;
+    }
+</style>
+
+
+<script>
+    function toggleNote(noteId) {
+        const shortDiv = document.getElementById('short-' + noteId);
+        const fullDiv = document.getElementById('full-' + noteId);
+        shortDiv.classList.toggle('d-none');
+        fullDiv.classList.toggle('d-none');
+    }
+
+    function confirmDelete(bookId, bookTitle) {
+        document.getElementById('deleteBookTitle').innerText = bookTitle;
+        const deleteForm = document.getElementById('deleteBookForm');
+        deleteForm.action = '/book/delete/' + bookId + '/'; 
+        const deleteModal = new bootstrap.Modal(document.getElementById('deleteBookModal'));
+        deleteModal.show();
+    }
+
+    function confirmDeleteNote(noteId, noteTitle) {
+        document.getElementById('deleteNoteTitle').innerText = noteTitle;
+        const deleteForm = document.getElementById('deleteNoteForm');
+        
+        let url = "{% url 'delete_note' 0 %}".replace('0', noteId);
+        deleteForm.action = url;
+    
+        const noteModal = new bootstrap.Modal(document.getElementById('deleteNoteModal'));
+        noteModal.show();
+    }
+</script>
+{% endblock %}

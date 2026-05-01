@@ -1,0 +1,23 @@
+{% extends 'app/base.html' %}
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm p-4">
+                <h4 class="fw-bold mb-3">မှတ်ချက်ပြင်ဆင်ရန်</h4>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <textarea name="content" class="form-control" rows="4" required>{{ comment.content }}</textarea>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'book_detail' comment.book.id %}" class="btn btn-secondary">မလုပ်တော့ပါ</a>
+                        <button type="submit" class="btn btn-primary px-4">သိမ်းဆည်းမည်</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

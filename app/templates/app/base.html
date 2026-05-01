@@ -1,0 +1,448 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}My BookShelf{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+
+    <link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+
+    <link rel="stylesheet" href="{% static 'css/animate.min.css' %}">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{% static 'images/sitelogo.png' %}">
+
+    <style>
+        :root {
+            --bs-card-bg: #ffffff;
+            --bs-card-color: #212529;
+        }
+
+        html {
+            scroll-behavior: auto !important;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            font-family: 'Pyidaungsu', 'Noto Sans Myanmar', sans-serif;
+        }
+
+        [data-bs-theme="light"] body {
+            background-color: #f8f9fa !important;
+        }
+
+        [data-bs-theme="dark"] body {
+            background-color: #121212 !important;
+            color: #e0e0e0;
+        }
+
+        .carousel-hero-bg {
+            height: 450px;
+            width: 100%;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .carousel-caption-custom {
+            text-align: center;
+            color: white;
+            z-index: 2;
+            padding: 20px;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        @font-face {
+            font-family: 'PyidaungsuFont';
+            src: url("{% static 'fonts/Pyidaungsu.ttf' %}") format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        body {
+            font-family: 'PyidaungsuFont', sans-serif !important;
+        }
+
+        .card {
+            background-color: var(--bs-card-bg);
+            color: var(--bs-card-color);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        [data-bs-theme="dark"] .card {
+            background-color: #1e1e1e !important;
+            border-color: #333 !important;
+            color: #ffffff !important;
+        }
+
+        .main-content {
+            flex: 1;
+        }
+
+
+        footer {
+            background-color: #212529;
+            color: white;
+            padding: 40px 0;
+            margin-top: 50px;
+        }
+
+
+        .navbar-brand img {
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.2));
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-brand:hover img {
+            transform: rotate(10deg) scale(1.1);
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.8));
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        [data-bs-theme="dark"] .form-control {
+            background-color: #2b2b2b !important;
+            color: #e0e0e0 !important;
+            border-color: #444 !important;
+        }
+
+
+        #darkModeToggle {
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        [data-bs-theme="light"] #darkModeToggle {
+            color: #ffc107;
+        }
+
+        [data-bs-theme="dark"] #darkModeToggle {
+            color: #ffca28;
+        }
+    </style>
+
+    <script>
+
+        (function () {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', savedTheme);
+        })();
+    </script>
+</head>
+
+<body class="bg-body text-body">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'home' %}"><a
+                    class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'home' %}">
+                    <img src="{% static 'images/sitelogo.png' %}" alt="Logo" width="35" height="35"
+                        class="d-inline-block align-text-top me-2">
+                    My BookShelf
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarContent">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'categories_page' %}">Categories</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">About</a></li>
+                    </ul>
+
+                    <div class="d-lg-flex align-items-center ms-auto">
+                        <form class="d-flex me-lg-2 my-2 my-lg-0" action="{% url 'home' %}" method="GET">
+                            <input class="form-control form-control-sm me-2" type="search" name="q"
+                                placeholder="စာအုပ်ရှာရန်..." value="{{ request.GET.q }}">
+                            <button class="btn btn-outline-light btn-sm" type="submit">Search</button>
+                        </form>
+
+                        <div class="d-flex align-items-center justify-content-start">
+                            <button class="btn btn-link nav-link shadow-none me-2" id="darkModeToggle" type="button">
+                                <i class="fas fa-moon" id="themeIcon"></i>
+                            </button>
+
+                            <ul class="navbar-nav d-flex flex-row align-items-center">
+                                {% if user.is_authenticated %}
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle text-info fw-bold" href="#"
+                                        data-bs-toggle="dropdown">
+                                        <i class="fas fa-user-circle"></i> {{ user.username }}
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-dark">
+                                        <li>
+                                            <a class="dropdown-item d-flex align-items-center"
+                                                href="{% url 'profile' %}">
+                                                <i class="fas fa-user-circle me-2"></i> Profile
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <a class="dropdown-item d-flex align-items-center"
+                                                href="{% url 'upload_book' %}">
+                                                <i class="fas fa-plus-square me-2"></i> Add Post
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <hr class="dropdown-divider">
+                                        </li>
+
+                                        <li>
+                                            <form action="{% url 'logout' %}" method="post" class="m-0">
+                                                {% csrf_token %}
+                                                <button type="submit"
+                                                    class="dropdown-item d-flex align-items-center text-danger w-100 border-0 bg-transparent">
+                                                    <i class="fas fa-sign-out-alt me-2"></i> Logout
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </li>
+                                {% else %}
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'login' %}">Login</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="btn btn-primary btn-sm ms-2 d-flex align-items-center"
+                                        style="height: fit-content;" href="{% url 'register' %}">Register</a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <button type="button" class="btn btn-primary rounded-circle shadow-lg"
+        style="position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; z-index: 1000;"
+        data-bs-toggle="modal" data-bs-target="#contactModal">
+        📩
+    </button>
+
+    <div class="modal fade" id="contactModal" tabindex="-1" aria-labelledby="contactModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="contactModalLabel">Contact Us</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="{% url 'contact_submit' %}" method="POST">
+                        {% csrf_token %} <div class="mb-3">
+                            <label class="form-label">အမည်</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">အီးမေးလ်</label>
+                            <input type="email" name="email" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">မက်ဆေ့ခ်ျ</label>
+                            <textarea name="message" class="form-control" rows="3" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">ပေးပို့ရန်</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white pt-5 pb-4 mt-5 border-top border-secondary border-opacity-25">
+        <div class="container-fluid px-lg-5">
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
+                    <h5 class="text-uppercase mb-4 font-weight-bold text-primary">My BookShelf</h5>
+                    <div class="mb-3">
+                        <img src="{% static 'images/sitelogo.png' %}" alt="Logo" width="50" height="50"
+                            class="opacity-75">
+                    </div>
+                    <p class="text-white-50 small" style="line-height: 1.8;">
+                        "စာအုပ်ဆိုတာ ဝေငှလေလေ၊ ဗဟုသုတ တိုးပွားလေလေ ဖြစ်ပါတယ်။ ကျွန်တော်တို့ရဲ့ စာဖတ်အသိုင်းအဝိုင်းမှာ
+                        ပါဝင်ပြီး အသိပညာတွေ မျှဝေလိုက်ပါ။"
+                    </p>
+                </div>
+
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h5 class="text-uppercase mb-4 font-weight-bold text-primary">Links</h5>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="{% url 'home' %}"
+                                class="text-white-50 text-decoration-none hover-link">Home</a></li>
+                        <li class="mb-2"><a href="{% url 'about' %}"
+                                class="text-white-50 text-decoration-none hover-link">About Us</a></li>
+                        <li class="mb-2"><a href="{% url 'categories_page' %}"
+                                class="text-white-50 text-decoration-none hover-link">Categories</a></li>
+                        <li class="mb-2"><a href="{% url 'privacy_policy' %}"
+                                class="text-white-50 text-decoration-none hover-link">Privacy Policy</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h5 class="text-uppercase mb-4 font-weight-bold text-primary">Contact</h5>
+                    <p class="small mb-3 text-white-50"><i class="fas fa-home me-2"></i> Yangon, Myanmar</p>
+                    <p class="small mb-3 text-white-50"><i class="fas fa-envelope me-2"></i> info@bookshelf.com</p>
+                    <p class="small mb-3 text-white-50"><i class="fas fa-phone me-2"></i> +95 9 792 460 282</p>
+                </div>
+
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h5 class="text-uppercase mb-4 font-weight-bold text-primary">Follow Us</h5>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="https://www.facebook.com/" target="_blank"
+                            class="btn btn-outline-light btn-sm rounded-circle social-icon"><i
+                                class="fab fa-facebook-f"></i></a>
+                        <a href="https://www.instagram.com/" target="_blank"
+                            class="btn btn-outline-light btn-sm rounded-circle social-icon"><i
+                                class="fab fa-instagram"></i></a>
+                        <a href="https://web.telegram.org/k/" target="_blank"
+                            class="btn btn-outline-light btn-sm rounded-circle social-icon"><i
+                                class="fab fa-telegram"></i></a>
+                        <a href="https://www.tiktok.com/en/" target="_blank"
+                            class="btn btn-outline-light btn-sm rounded-circle social-icon"><i
+                                class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="text-uppercase mb-4 font-weight-bold text-primary">Scan to Share Library</h5>
+                    <div class="bg-white p-2 d-inline-block rounded shadow-lg animate__animated animate__fadeIn">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data={{ request.build_absolute_uri }}"
+                            alt="QR Code" width="80" height="80">
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4 border-secondary opacity-25">
+
+            <div class="row align-items-center">
+                <div class="col-md-7 text-center text-md-start">
+                    <p class="small mb-0 text-white-50">
+                        © 2026 Copyright: <a href="{% url 'home' %}"
+                            class="text-primary text-decoration-none fw-bold">MyBookShelf.com</a>
+                    </p>
+                </div>
+                <div class="col-md-5 text-center text-md-end mt-2 mt-md-0">
+                    <p class="small mb-0 text-white-50">
+                        Designed & Developed with <i
+                            class="fas fa-heart text-danger animate__animated animate__heartBeat animate__infinite"></i>
+                        by <span class="text-white fw-bold">Thant Zin Oo</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/bootstrap.bundle.js' %}"></script>
+
+    <script>
+        const htmlElement = document.documentElement;
+        const themeButton = document.getElementById('darkModeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+
+        function updateIcon(theme) {
+            if (!themeIcon) return;
+            if (theme === 'dark') {
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+                themeIcon.style.color = "#ffca28";
+            } else {
+                themeIcon.classList.replace('fa-sun', 'fa-moon');
+                themeIcon.style.color = "#ffc107";
+            }
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        htmlElement.setAttribute('data-bs-theme', savedTheme);
+        updateIcon(savedTheme);
+
+        if (themeButton) {
+            themeButton.addEventListener('click', () => {
+                const currentTheme = htmlElement.getAttribute('data-bs-theme');
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                htmlElement.setAttribute('data-bs-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateIcon(newTheme);
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+
+            const contactForm = document.getElementById('contactForm');
+            if (contactForm) {
+                contactForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    alert('ကျေးဇူးတင်ပါတယ်! သင့်မက်ဆေ့ခ်ျကို လက်ခံရရှိပါပြီ။');
+                    const modalEl = document.getElementById('contactModal');
+                    if (modalEl) {
+                        const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+                        modal.hide();
+                    }
+                    this.reset();
+                });
+            }
+
+            const desc = document.getElementById("book-description");
+            const btnWrapper = document.getElementById("read-more-btn-wrapper");
+            const btn = document.getElementById("read-more-btn");
+
+            if (desc && btnWrapper && btn) {
+                if (desc.scrollHeight > 150) {
+                    btnWrapper.style.display = "block";
+                }
+
+                btn.addEventListener("click", function () {
+                    if (desc.style.maxHeight !== "none") {
+                        desc.style.maxHeight = "none";
+                        btn.innerHTML = "See Less (သိမ်းမည်)";
+                    } else {
+                        desc.style.maxHeight = "150px";
+                        btn.innerHTML = "... See More (ဆက်ဖတ်ရန်)";
+                        desc.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            }
+
+
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            });
+        });
+
+
+        function toggleDarkMode() {
+            const currentTheme = htmlElement.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            htmlElement.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateIcon(newTheme);
+        }
+    </script>
+
+</body>
+
+</html>

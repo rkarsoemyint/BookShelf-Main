@@ -1,0 +1,185 @@
+{% extends 'app/base.html' %}
+{% load static %}
+
+{% block title %}About - My BookShelf{% endblock %}
+
+{% block content %}
+<style>
+    .about-hero {
+        background: linear-gradient(135deg, rgba(13, 110, 253, 0.05) 0%, rgba(13, 110, 253, 0) 100%);
+        border-radius: 2rem;
+    }
+
+    .feature-card {
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .feature-card:hover {
+        transform: translateY(-10px);
+        border-color: var(--bs-primary);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .tech-badge {
+        background: var(--bs-primary);
+        color: white;
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        margin: 5px;
+        display: inline-block;
+    }
+
+    .dev-avatar {
+        font-size: 80px;
+        background: white;
+        width: 180px;
+        height: 180px;
+        line-height: 180px;
+        border-radius: 50%;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+</style>
+
+<div class="row py-5 px-4 align-items-center about-hero mb-5">
+    <div class="col-md-7">
+        <h6 class="text-primary fw-bold text-uppercase mb-2" style="letter-spacing: 2px;">Digital Library Project</h6>
+        <h1 class="display-4 fw-bold text-primary mb-4">ကျွန်ုပ်တို့အကြောင်း</h1>
+        <p class="lead text-secondary mb-4">
+            "ဤ BookShelf Project သည် စာဖတ်ဝါသနာပါသူများအချင်းချင်း မိမိတို့နှစ်သက်သော စာအုပ်များကို ပြန်လည်မျှဝေရန်၊
+            မှတ်သားစရာများကို အတူတကွ ဆွေးနွေးရန် နှင့် စာဖတ်ခြင်းအလေ့အထကို စုပေါင်းပျိုးထောင်ရန် ရည်ရွယ်ပါသည်။"
+        </p>
+        <div class="d-flex flex-wrap mb-4">
+            <span class="tech-badge">Python Django 5.x</span>
+            <span class="tech-badge">Bootstrap 5</span>
+            <span class="tech-badge">SQLite DB</span>
+            <span class="tech-badge">AJAX/JavaScript</span>
+        </div>
+        <a href="{% url 'home' %}" class="btn btn-outline-primary btn-lg px-5 rounded-pill shadow-sm">စာအုပ်များ
+            စတင်ဖတ်ရှုရန်</a>
+    </div>
+    <div class="col-md-5 text-center mt-5 mt-md-0">
+        <div class="dev-avatar mx-auto">
+            <span>👨‍💻</span>
+        </div>
+        <h5 class="mt-4 fw-bold text-success">Developer Note</h5>
+        <p class="lead text-secondary mb-4">
+            ဤ <span class="fw-bold">BookShelf Project</span> သည် စာဖတ်ဝါသနာပါသူများအချင်းချင်း မိမိတို့ဖတ်ရှုထားသော
+            စာအုပ်ကောင်းများကို
+            <span class="fw-bold">ပြန်လည်ဝေငှရန်</span> ၊ မှတ်သားစရာများကို <span
+                class="fw-bold">အတူတကွဆွေးနွေးရန်</span> နှင့် ဗဟုသုတများကို တစ်နေရာတည်းတွင်
+            <span class="fw-bold">စုစည်းသိမ်းဆည်းရန်</span> ရည်ရွယ်တည်ဆောက်ထားခြင်း ဖြစ်ပါသည်။
+        </p>
+
+        <h5 class="fw-bold text-success">စာဖတ်သူများ၏ အသိုင်းအဝိုင်း</h5>
+        <p class="small text-muted">မိမိကိုယ်ပိုင် Profile ဖြင့် စာအုပ်များတင်ခြင်း၊ အခြားသူများ တင်ထားသော စာအုပ်များကို
+            ဖတ်ရှုခြင်းနှင့် ထင်မြင်ချက်များ ဖလှယ်နိုင်ပါသည်။</p>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12 text-center mb-5">
+        <h2 class="fw-bold">Project Deliverables & Features</h2>
+        <div class="mx-auto bg-primary" style="height: 4px; width: 60px; border-radius: 2px;"></div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 feature-card shadow-sm rounded-4 text-center p-4 bg-transparent border-0">
+            <div class="card-body">
+                <div class="bg-primary-subtle rounded-circle mx-auto mb-4 d-flex align-items-center justify-content-center"
+                    style="width: 70px; height: 70px;">
+                    <i class="fas fa-user-shield fa-2x text-primary"></i>
+                </div>
+                <h5 class="fw-bold text-success">စာဖတ်သူ အဖွဲ့ဝင်များ</h5>
+                <p class="small text-muted">Register, Login နှင့် Logout စနစ်များဖြင့် စာဖတ်သူတစ်ဦးချင်းစီအတွက် သီးသန့်
+                    Profile များ ဖန်တီးပေးထားပါသည်။</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 feature-card shadow-sm rounded-4 text-center p-4 bg-transparent border-0">
+            <div class="card-body">
+                <div class="bg-info-subtle rounded-circle mx-auto mb-4 d-flex align-items-center justify-content-center"
+                    style="width: 70px; height: 70px;">
+                    <i class="fas fa-tasks fa-2x text-info"></i>
+                </div>
+                <h5 class="fw-bold text-success">PDF Progress Tracker</h5>
+                <p class="small text-muted">စာအုပ်ဖတ်ရှုရာတွင် နောက်ဆုံးရောက်ရှိခဲ့သည့် စာမျက်နှာကို အလိုအလျောက်
+                    မှတ်သားပေးပြီး နောက်တစ်ကြိမ်တွင် တန်းရောက်စေမည့်စနစ်။</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 feature-card shadow-sm rounded-4 text-center p-4 bg-transparent border-0">
+            <div class="card-body">
+                <div class="bg-danger-subtle rounded-circle mx-auto mb-4 d-flex align-items-center justify-content-center"
+                    style="width: 70px; height: 70px;">
+                    <i class="fas fa-heart fa-2x text-danger"></i>
+                </div>
+                <h5 class="fw-bold text-success">Emoji Reactions</h5>
+                <p class="small text-muted">Facebook ကဲ့သို့ Like, Love, Haha reaction များပေးနိုင်သည့် Toggle system
+                    ဖြင့် ပိုမိုသွက်လက်သော UI ကို ဖန်တီးထားပါသည်။</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 feature-card shadow-sm rounded-4 text-center p-4 bg-transparent border-0">
+            <div class="card-body">
+                <div class="bg-warning-subtle rounded-circle mx-auto mb-4 d-flex align-items-center justify-content-center"
+                    style="width: 70px; height: 70px;">
+                    <i class="fas fa-star fa-2x text-warning"></i>
+                </div>
+                <h5 class="fw-bold text-success">Star Rating System</h5>
+                <p class="small text-muted">စာအုပ်များအပေါ် ၅ ပွင့်အထိ အဆင့်သတ်မှတ်နိုင်ခြင်းနှင့် ပျမ်းမျှအမှတ်
+                    (Average Score) များကို တွက်ချက်ဖော်ပြပေးပါသည်။</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 feature-card shadow-sm rounded-4 text-center p-4 bg-transparent border-0">
+            <div class="card-body">
+                <div class="bg-success-subtle rounded-circle mx-auto mb-4 d-flex align-items-center justify-content-center"
+                    style="width: 70px; height: 70px;">
+                    <i class="fas fa-magic fa-2x text-success"></i>
+                </div>
+                <h5 class="fw-bold text-success">Smart UI/UX</h5>
+                <p class="small text-muted">Dark Mode Support၊ See More/Less စနစ်နှင့် စာဖတ်ရာတွင် မျက်စိအေးစေမည့်
+                    ခေတ်မီ Design များ ပါဝင်ပါသည်။</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 feature-card shadow-sm rounded-4 text-center p-4 bg-transparent border-0">
+            <div class="card-body">
+                <div class="bg-secondary-subtle rounded-circle mx-auto mb-4 d-flex align-items-center justify-content-center"
+                    style="width: 70px; height: 70px;">
+                    <i class="fas fa-database fa-2x text-secondary"></i>
+                </div>
+                <h5 class="fw-bold text-success">စနစ်ကျသော သိမ်းဆည်းမှု</h5>
+                <p class="small text-muted">စာအုပ်များ၊ မှတ်ချက်များ၊ Reactions များနှင့် အဆင့်သတ်မှတ်ချက်များကို
+                    စနစ်တကျ ချိတ်ဆက်ထားသော Database Architecture။</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-primary text-white p-4 rounded-4 mt-5 shadow-lg text-center border-0 animate__animated animate__pulse animate__infinite"
+    style="animation-duration: 3s;">
+    <div class="d-flex align-items-center justify-content-center flex-column flex-md-row">
+        <div class="mb-3 mb-md-0 me-md-4">
+            <i class="fas fa-check-circle fa-3x"></i>
+        </div>
+        <div class="text-md-start">
+            <h5 class="mb-1 fw-bold">Platform Status: Active & Ready for You</h5>
+            <p class="mb-0 small opacity-75">စာအုပ်စင်တစ်ခုလုံး၏ စနစ်များ၊ လုံခြုံရေးနှင့် အပြန်အလှန် ဆွေးနွေးမှု
+                Features များကို အပြည့်အဝ အသုံးပြုနိုင်ရန် ပြင်ဆင်ပြီးစီးပါပြီ။</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

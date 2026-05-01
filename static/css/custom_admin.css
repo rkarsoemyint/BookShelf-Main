@@ -1,0 +1,33 @@
+.brand-link img, 
+.brand-link .brand-image {
+    display: none !important;
+}
+
+.brand-link .brand-text {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    font-weight: 800 !important;
+    font-size: 1.3rem !important;
+    text-shadow: none !important;
+}
+
+.main-sidebar, 
+#jazzy-sidebar, 
+.sidebar-dark-primary {
+    background: linear-gradient(180deg, #1e3a8a 0%, #3b82f6 100%) !important;
+    border-right: none !important;
+}
+
+.nav-sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.nav-sidebar .nav-item.menu-open > .nav-link,
+.nav-sidebar .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+}
+
+.nav-sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+}
