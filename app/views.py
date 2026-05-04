@@ -15,6 +15,7 @@ from .forms import UserUpdateForm, ProfileUpdateForm
 from .models import Profile
 from .forms import BookUploadForm
 from django.contrib.auth.models import User
+from django.contrib.auth import login
 
 def home(request):
     categories = Category.objects.all()
@@ -96,10 +97,11 @@ def register(request):
     if request.method == 'POST':
         form = UserCreationForm(request.POST)
         if form.is_valid():
-            form.save()
+            user = form.save()
             username = form.cleaned_data.get('username')
-            messages.success(request, f'အကောင့်ဖွင့်ခြင်း အောင်မြင်ပါသည်။ {username} အနေဖြင့် Login ဝင်နိုင်ပါပြီ။')
-            return redirect('login')
+            messages.success(request, f'အကောင့်ဖွင့်ခြင်း အောင်မြင်ပါသည်။ {username}!')
+            login(request, user)
+        return redirect('home') 
     else:
         form = UserCreationForm()
     return render(request, 'app/register.html', {'form': form})
@@ -164,12 +166,16 @@ def update_progress(request, book_id):
 @login_required
 def add_comment(request, book_id):
     if request.method == 'POST':
+        book = get_object_or_404(Book, id=book_id)
+        content = request.POST.get('content')
         parent_id = request.POST.get('parent_id')
-        # ... comment create လုပ်သည့် code ...
-        if parent_id:
-            parent_comment = Comment.objects.get(id=parent_id)
-            new_comment.parent = parent_comment
-            new_comment.save()
+        
+        new_comment = Comment(book=book, user=request.user, content=content)
+    if parent_id:
+        parent_comment = Comment.objects.get(id=parent_id)
+        new_comment.parent = parent_comment
+        new_comment.save()
+    return redirect('book_detail', pk=book_id)
 
 @login_required
 def edit_comment(request, comment_id):
